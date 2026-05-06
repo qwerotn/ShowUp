@@ -1,0 +1,977 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ShowUp</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <style>
+    :root{
+      --primary:#2563eb;
+      --primary-2:#1d4ed8;
+      --bg:#f6f8fc;
+      --surface:#ffffff;
+      --surface-2:#eef4ff;
+      --text:#0f172a;
+      --muted:#64748b;
+      --line:#e2e8f0;
+      --shadow:0 18px 45px rgba(15,23,42,.08);
+      --radius:20px;
+      --radius-sm:14px;
+      --max:1280px;
+      --nav-h:76px;
+    }
+    *{box-sizing:border-box;margin:0;padding:0}
+    html{scroll-behavior:smooth}
+    body{
+      font-family:'Inter',system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+      background: radial-gradient(circle at top, #edf4ff 0, #f6f8fc 34%, #f6f8fc 100%);
+      color:var(--text);
+      line-height:1.6;
+      overflow-x:hidden;
+    }
+    button,input,select,textarea{font:inherit}
+    img,video{display:block;max-width:100%}
+
+    .splash{
+      position:fixed; inset:0; z-index:9999;
+      display:grid; place-items:center;
+      background:linear-gradient(180deg, rgba(246,248,252,.98), rgba(255,255,255,.96));
+      backdrop-filter:blur(16px);
+    }
+    .splash-card{
+      width:min(92vw,420px);
+      border:1px solid rgba(37,99,235,.12);
+      border-radius:28px;
+      background:rgba(255,255,255,.8);
+      box-shadow:var(--shadow);
+      padding:28px;
+      text-align:center;
+      opacity:0;
+      transform:translateY(12px) scale(.985);
+    }
+    .splash-mark{
+      width:92px;height:92px;border-radius:28px;
+      margin:0 auto 16px;
+      display:grid;place-items:center;
+      background:linear-gradient(135deg, #2563eb, #7c3aed);
+      color:#fff;font-weight:800;font-size:1.55rem;
+      letter-spacing:-.03em;
+      box-shadow:0 18px 40px rgba(37,99,235,.28);
+    }
+    .splash-card h1{font-size:clamp(2rem,4vw,2.7rem);line-height:1.1;letter-spacing:-.04em}
+    .splash-card p{margin-top:10px;color:var(--muted)}
+
+    .navbar{
+      position:sticky; top:0; z-index:1000;
+      min-height:var(--nav-h);
+      display:flex; align-items:center; justify-content:center;
+      padding:14px 20px;
+      background:rgba(255,255,255,.74);
+      backdrop-filter:blur(18px);
+      border-bottom:1px solid rgba(226,232,240,.75);
+    }
+    .nav-inner{
+      width:min(var(--max), 100%);
+      display:flex; align-items:center; justify-content:space-between; gap:16px;
+    }
+    .brand{
+      display:flex; align-items:center; gap:12px;
+      font-weight:800; letter-spacing:-.05em;
+      font-size:1.3rem; color:var(--text); text-decoration:none;
+      white-space:nowrap;
+    }
+    .brand-badge{
+      width:42px;height:42px;border-radius:14px;
+      display:grid;place-items:center;
+      background:linear-gradient(135deg, #2563eb, #4f46e5);
+      color:#fff; box-shadow:0 12px 30px rgba(37,99,235,.25);
+    }
+    .nav-actions{display:flex;align-items:center;gap:10px;flex-shrink:0}
+    .nav-links{
+      display:flex; align-items:center; gap:10px;
+      transition:.25s ease;
+      flex-wrap:nowrap;
+    }
+    .nav-btn,.chip,.btn{
+      border:none; cursor:pointer; transition:.25s ease;
+      border-radius:999px;
+      font-weight:700;
+    }
+    .nav-btn{
+      padding:11px 16px;
+      color:var(--text);
+      background:transparent;
+      white-space:nowrap;
+    }
+    .nav-btn:hover{background:#eef4ff}
+    .nav-btn.primary,.btn.primary{
+      background:linear-gradient(135deg, var(--primary), var(--primary-2));
+      color:#fff;
+      box-shadow:0 12px 30px rgba(37,99,235,.22);
+      white-space:nowrap;
+    }
+    .nav-btn.primary:hover,.btn.primary:hover{transform:translateY(-1px);filter:saturate(1.05)}
+    .menu-toggle{
+      width:46px;height:46px;border-radius:14px;border:1px solid var(--line);
+      background:#fff; display:none; align-items:center; justify-content:center;
+      box-shadow:0 6px 20px rgba(15,23,42,.05);
+    }
+    .menu-toggle span,.menu-toggle span::before,.menu-toggle span::after{
+      content:''; display:block; width:18px; height:2px; border-radius:99px; background:var(--text); position:relative;
+    }
+    .menu-toggle span::before{position:absolute; top:-6px}
+    .menu-toggle span::after{position:absolute; top:6px}
+
+    .page-section{display:none; min-height:calc(100vh - var(--nav-h)); padding:36px 20px 64px}
+    .page-section.active{display:block}
+    .container{width:min(var(--max),100%); margin:0 auto}
+
+    .hero-wrap{
+      width:min(var(--max),100%); margin:0 auto;
+      min-height:calc(100vh - var(--nav-h) - 72px);
+      display:grid; align-items:center;
+      gap:28px;
+    }
+    .hero-card{
+      padding:clamp(28px,5vw,54px);
+      border:1px solid rgba(226,232,240,.8);
+      border-radius:calc(var(--radius) + 8px);
+      background:linear-gradient(180deg, rgba(255,255,255,.88), rgba(255,255,255,.74));
+      box-shadow:var(--shadow);
+      text-align:center;
+      backdrop-filter:blur(10px);
+    }
+    .hero-kicker{
+      display:inline-flex; align-items:center; gap:8px;
+      padding:8px 14px; border-radius:999px;
+      background:#eef4ff; color:#1d4ed8; font-weight:700; font-size:.92rem;
+      margin-bottom:18px;
+    }
+    .hero-card h1{
+      font-size:clamp(2.15rem, 5vw, 4.8rem);
+      line-height:1.02; letter-spacing:-.06em;
+      max-width:12ch; margin:0 auto;
+    }
+    .hero-card p{
+      margin:18px auto 0; max-width:58ch;
+      color:var(--muted); font-size:clamp(1rem, 1.8vw, 1.12rem);
+    }
+    .hero-actions{display:flex; gap:12px; flex-wrap:wrap; justify-content:center; margin-top:28px}
+    .btn{padding:13px 18px; border:1px solid transparent}
+    .btn.secondary{background:#fff; border-color:var(--line); color:var(--text)}
+    .btn.secondary:hover{background:#f8fbff; transform:translateY(-1px)}
+
+    .scroll-signal{
+      margin-top:40px;
+      padding:clamp(18px,4vw,32px);
+      border-radius:calc(var(--radius) + 10px);
+      border:1px solid rgba(226,232,240,.75);
+      background:linear-gradient(180deg, rgba(255,255,255,.92), rgba(255,255,255,.72));
+      box-shadow:var(--shadow);
+      overflow:hidden;
+    }
+
+    .form-wrap{width:min(100%, 760px); margin:0 auto}
+    .panel{
+      background:rgba(255,255,255,.86);
+      border:1px solid rgba(226,232,240,.8);
+      border-radius:calc(var(--radius) + 8px);
+      box-shadow:var(--shadow);
+      padding:clamp(22px,4vw,34px);
+      backdrop-filter:blur(10px);
+    }
+    .panel h2{font-size:clamp(1.65rem,3vw,2.2rem); letter-spacing:-.04em}
+    .panel p.sub{color:var(--muted); margin-top:8px; margin-bottom:24px}
+    .grid-form{display:grid; grid-template-columns:1fr 1fr; gap:16px}
+    .field{display:flex; flex-direction:column; gap:8px}
+    .field.full{grid-column:1/-1}
+    .field label{font-size:.93rem;font-weight:700;color:#1f2937}
+    .field input,.field select,.field textarea{
+      width:100%; padding:13px 14px; border-radius:16px; border:1px solid var(--line);
+      background:#fbfdff; color:var(--text); outline:none; transition:.25s ease;
+      box-shadow:inset 0 1px 0 rgba(255,255,255,.6);
+    }
+    .field textarea{min-height:120px; resize:vertical}
+    .field input:focus,.field select:focus,.field textarea:focus{
+      border-color:rgba(37,99,235,.8); box-shadow:0 0 0 4px rgba(37,99,235,.12)
+    }
+    .hint{font-size:.85rem;color:var(--muted)}
+    .upload-row{display:grid; grid-template-columns:1fr 1fr; gap:16px}
+    .thumb-preview{
+      margin-top:10px; display:none; gap:12px; align-items:center;
+      padding:12px; border-radius:16px; border:1px dashed rgba(37,99,235,.2); background:#f8fbff;
+    }
+    .thumb-preview img{width:84px;height:84px;object-fit:cover;border-radius:14px;border:1px solid var(--line)}
+    .thumb-preview .thumb-name{font-size:.9rem;color:var(--muted)}
+    .actions-row{display:flex; gap:12px; flex-wrap:wrap; align-items:center; margin-top:18px}
+    .btn.wide{width:100%; justify-content:center}
+    .btn.ghost{background:#fff;border-color:var(--line);color:var(--text)}
+    .btn.ghost:hover{background:#f8fbff}
+
+    .showcase-top{display:flex; flex-wrap:wrap; gap:16px; justify-content:space-between; align-items:flex-end; margin-bottom:20px}
+    .showcase-top h2{font-size:clamp(1.7rem,3vw,2.45rem); letter-spacing:-.05em}
+    .showcase-top p{color:var(--muted); max-width:58ch; margin-top:8px}
+    .top-controls{display:flex; flex-direction:column; gap:10px; align-items:flex-end}
+    .pill-row{display:flex; gap:10px; flex-wrap:wrap; justify-content:flex-end}
+    .chip{padding:10px 14px; background:#fff; color:var(--muted); border:1px solid var(--line)}
+    .chip.active{background:#0f172a; color:#fff; border-color:#0f172a}
+    .chip:hover{transform:translateY(-1px)}
+    .surprise{background:linear-gradient(135deg, #0f172a, #1d4ed8); color:#fff}
+    .surprise:hover{filter:brightness(1.04)}
+
+    .gallery-grid{
+      display:grid;
+      grid-template-columns:repeat(auto-fit, minmax(240px, 1fr));
+      gap:18px;
+    }
+    .card{
+      background:rgba(255,255,255,.88);
+      border:1px solid rgba(226,232,240,.9);
+      border-radius:24px;
+      overflow:hidden;
+      box-shadow:0 12px 28px rgba(15,23,42,.06);
+      display:flex; flex-direction:column;
+      transform-origin:center;
+    }
+    .card.active-card{
+      box-shadow:0 0 0 2px rgba(37,99,235,.2), 0 20px 48px rgba(37,99,235,.18);
+    }
+    .card-media{
+      aspect-ratio: 4 / 3;
+      background:linear-gradient(135deg, #eaf1ff, #f8fbff);
+      overflow:hidden;
+      position:relative;
+      display:flex; align-items:center; justify-content:center;
+    }
+    .card-media img,.card-media video{width:100%;height:100%;object-fit:cover}
+    .doc-thumb{
+      width:100%;height:100%;display:grid;place-items:center;
+      background:linear-gradient(135deg, #f8fbff, #edf4ff);
+      color:#1d4ed8;
+      font-size:3.4rem; font-weight:800;
+    }
+    .card-body{padding:16px 16px 18px; display:flex; flex-direction:column; gap:10px; flex:1}
+    .card-title{font-weight:800; font-size:1.02rem; line-height:1.2; letter-spacing:-.03em}
+    .card-meta{color:var(--muted); font-size:.86rem}
+    .card-date{font-size:.82rem; color:#475569; padding:6px 10px; display:inline-flex; border-radius:999px; background:#f8fbff; border:1px solid var(--line)}
+    .card-caption{color:#334155; font-size:.92rem}
+    .like-row{
+      margin-top:auto; padding-top:12px; border-top:1px solid var(--line);
+      display:flex; align-items:center; justify-content:space-between; gap:10px;
+    }
+    .like-btn{
+      border:none; background:#f8fbff; color:#94a3b8; width:40px;height:40px;border-radius:14px; cursor:pointer; font-size:1.05rem; transition:.2s ease;
+    }
+    .like-btn:hover{transform:scale(1.04)}
+    .like-btn.liked{background:#fff1f2;color:#ef4444}
+    .like-count{font-weight:700; color:#475569; font-size:.9rem}
+    .empty-state{
+      grid-column:1/-1; text-align:center; padding:40px 14px; color:var(--muted);
+      background:rgba(255,255,255,.78); border:1px dashed var(--line); border-radius:22px;
+    }
+
+    .surprise-overlay{
+      position:fixed; inset:0; z-index:9997; display:none; place-items:center;
+      background:rgba(15,23,42,.32); backdrop-filter:blur(12px); padding:20px;
+    }
+    .surprise-box{
+      width:min(92vw, 420px);
+      background:rgba(255,255,255,.95);
+      border-radius:28px;
+      padding:24px;
+      box-shadow:var(--shadow);
+      border:1px solid rgba(226,232,240,.85);
+      text-align:center;
+    }
+    .loading-ring{
+      width:58px;height:58px;border-radius:50%;
+      border:5px solid #dbeafe; border-top-color:#2563eb; margin:0 auto 16px;
+      animation:spin 1s linear infinite;
+    }
+    @keyframes spin{to{transform:rotate(360deg)}}
+    .surprise-result{
+      display:none; text-align:left; gap:12px;
+    }
+    .surprise-result img,.surprise-result video{
+      width:100%; aspect-ratio:4/3; object-fit:cover; border-radius:18px; border:1px solid var(--line);
+      background:#f8fbff;
+    }
+    .surprise-result .sr-title{font-weight:800; font-size:1.15rem; margin-top:10px}
+    .surprise-result .sr-meta{color:var(--muted); font-size:.9rem; margin-top:2px}
+    .surprise-result .sr-caption{margin-top:10px; color:#334155; font-size:.95rem}
+    .surprise-result .sr-actions{display:flex;justify-content:flex-end;margin-top:14px}
+
+    .mobile-drawer{
+      display:none;
+      position:fixed; inset:var(--nav-h) 0 auto 0; z-index:999;
+      padding:14px 20px 18px; background:rgba(255,255,255,.92); backdrop-filter:blur(18px);
+      border-bottom:1px solid rgba(226,232,240,.75);
+    }
+    .mobile-drawer.open{display:block}
+    .mobile-drawer .nav-btn.primary{min-height:48px}
+    .mobile-drawer .nav-links{display:grid; gap:10px}
+    .mobile-drawer .nav-btn{justify-content:flex-start; width:100%; background:#fff; border:1px solid var(--line); border-radius:16px}
+    .mobile-drawer .nav-btn.primary{justify-content:center; font-weight:800}
+    .nav-label{display:inline-block}
+
+    .footer-note{margin-top:16px; color:var(--muted); font-size:.85rem}
+
+    .fade-ready{opacity:0; transform:translateY(18px)}
+    .highlight-pulse{animation:pulse .95s ease 1}
+    @keyframes pulse{
+      0%{transform:scale(1)}
+      45%{transform:scale(1.03)}
+      100%{transform:scale(1)}
+    }
+
+    @media (max-width: 900px){
+      .grid-form,.upload-row{grid-template-columns:1fr}
+      .top-controls{align-items:flex-start;width:100%}
+      .pill-row{justify-content:flex-start}
+    }
+    @media (max-width: 768px){
+      .nav-links{display:none}
+      .menu-toggle{display:flex}
+      .hero-card{padding:24px}
+      .hero-card h1{max-width:100%}
+      .page-section{padding-inline:14px}
+      .scroll-signal{padding:18px}
+    }
+    @media (min-width: 1600px){
+      :root{--max:1560px}
+      .gallery-grid{grid-template-columns:repeat(auto-fit, minmax(280px, 1fr))}
+      .card-media{aspect-ratio:16/10}
+    }
+  </style>
+</head>
+<body>
+  <div class="splash" id="splash">
+    <div class="splash-card" id="splashCard">
+      <div class="splash-mark">SU</div>
+      <h1>ShowUp</h1>
+      <p>Pameran karya sekolah yang modern, minimalis, dan hidup.</p>
+    </div>
+  </div>
+
+  <header class="navbar">
+    <div class="nav-inner">
+      <a href="#home" class="brand" onclick="navigate('home'); return false;">
+        <span class="brand-badge">SU</span>
+        <span>ShowUp</span>
+      </a>
+      <div class="nav-actions">
+        <nav class="nav-links" id="desktopNav">
+          <button class="nav-btn" onclick="navigate('showcase')">Pameran</button>
+          <button class="nav-btn primary" onclick="navigate('submit')" aria-label="Kirim Karya"><span class="nav-label">Kirim Karya</span></button>
+        </nav>
+        <button class="menu-toggle" id="menuToggle" aria-label="Buka menu" aria-expanded="false">
+          <span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="mobile-drawer" id="mobileDrawer">
+    <nav class="nav-links" style="display:grid">
+      <button class="nav-btn" onclick="navigate('home')">Beranda</button>
+      <button class="nav-btn" onclick="navigate('showcase')">Pameran</button>
+      <button class="nav-btn primary" onclick="navigate('submit')" aria-label="Kirim Karya"><span class="nav-label">Kirim Karya</span></button>
+    </nav>
+  </div>
+
+  <main>
+    <section id="home" class="page-section active">
+      <div class="hero-wrap">
+        <div class="hero-card fade-ready" data-fade>
+          <div class="hero-kicker">Galeri digital resmi sekolah</div>
+          <h1>Rayakan kreativitas tanpa batas</h1>
+          <p>Temukan karya, bagikan ide, dan tampilkan karya terbaik dengan pengalaman visual yang ringan, modern, dan responsif di semua perangkat.</p>
+          <div class="hero-actions">
+            <button class="btn secondary" onclick="navigate('showcase')">Jelajahi Karya</button>
+            <button class="btn primary" onclick="navigate('submit')">Unggah Karyamu</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="submit" class="page-section">
+      <div class="form-wrap panel fade-ready" data-fade>
+        <h2>Kirim Karyamu</h2>
+        <p class="sub">Nama samaran diperbolehkan, tetapi tidak boleh anonim. Pengiriman dibatasi 2 kali per hari untuk mencegah spam.</p>
+        <form id="submissionForm">
+          <div class="grid-form">
+            <div class="field full">
+              <label for="authorName">Nama Pengguna (Wajib)</label>
+              <input type="text" id="authorName" placeholder="Nama Lengkap / Nama Samaran" required />
+              <div class="hint">Hanya huruf, spasi, titik, dan koma. Angka serta tanda baca lain tidak diperbolehkan.</div>
+            </div>
+            <div class="field">
+              <label for="authorClass">Kelas / Jabatan</label>
+              <input type="text" id="authorClass" placeholder="Contoh: XII IPA 1 / Guru Seni" required />
+            </div>
+            <div class="field">
+              <label for="workType">Jenis Karya</label>
+              <select id="workType" required>
+                <option value="" disabled selected>Pilih Jenis Karya</option>
+                <option value="foto">Foto / Desain (Gambar)</option>
+                <option value="video">Video / Animasi</option>
+                <option value="dokumen">Dokumen (PDF) / Sastra</option>
+              </select>
+            </div>
+            <div class="field full">
+              <label for="caption">Caption Karya</label>
+              <textarea id="caption" placeholder="Tuliskan deskripsi singkat untuk pengunjung galeri..." required></textarea>
+            </div>
+            <div class="field full">
+              <label for="workFile" id="mainFileLabel">Unggah File</label>
+              <input type="file" id="workFile" accept="image/*,video/*,application/pdf" required />
+            </div>
+            <div class="field full" id="thumbnailGroup" style="display:none;">
+              <label for="pdfThumbnail">Thumbnail PDF (wajib untuk karya PDF)</label>
+              <input type="file" id="pdfThumbnail" accept="image/*" />
+              <div class="thumb-preview" id="thumbPreviewWrap">
+                <img id="thumbPreviewImg" alt="Preview thumbnail" />
+                <div>
+                  <div class="thumb-name" id="thumbPreviewText">Belum ada thumbnail dipilih</div>
+                  <div class="hint">Thumbnail akan ditampilkan di galeri sebagai wajah karya PDF.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="actions-row">
+            <button type="submit" class="btn primary wide">Kirim Mahakarya</button>
+          </div>
+          <div class="footer-note" id="dailyInfo"></div>
+        </form>
+      </div>
+    </section>
+
+    <section id="showcase" class="page-section">
+      <div class="container fade-ready" data-fade>
+        <div class="showcase-top">
+          <div>
+            <h2>Pameran Karya</h2>
+            <p>Gunakan filter kategori dan urutan, lalu tekan <strong>Beri Kejutan</strong> untuk melihat satu karya acak yang dipilih otomatis.</p>
+          </div>
+          <div class="top-controls">
+            <button class="btn surprise" id="surpriseBtn">Beri Kejutan</button>
+            <div class="pill-row" aria-label="Filter urutan">
+              <button class="chip active" data-sort="terbaru">Terbaru</button>
+              <button class="chip" data-sort="terlama">Terlama</button>
+              <button class="chip" data-sort="terbanyak">Terbanyak Suka</button>
+            </div>
+            <div class="pill-row" aria-label="Filter jenis">
+              <button class="chip active" data-type="semua">Semua</button>
+              <button class="chip" data-type="foto">Foto</button>
+              <button class="chip" data-type="video">Video</button>
+              <button class="chip" data-type="dokumen">Dokumen</button>
+            </div>
+          </div>
+        </div>
+        <div class="gallery-grid" id="galleryGrid"></div>
+      </div>
+    </section>
+  </main>
+
+  <div class="surprise-overlay" id="surpriseOverlay" role="dialog" aria-modal="true" aria-label="Beri kejutan">
+    <div class="surprise-box">
+      <div id="surpriseLoading">
+        <div class="loading-ring"></div>
+        <h3 style="font-size:1.2rem;letter-spacing:-.03em">Mencari karya acak...</h3>
+        <p style="color:var(--muted);margin-top:6px">Sedang memilih satu karya terbaik untuk ditampilkan.</p>
+      </div>
+      <div class="surprise-result" id="surpriseResult">
+        <div id="surpriseMedia"></div>
+        <div class="sr-title" id="surpriseTitle"></div>
+        <div class="sr-meta" id="surpriseMeta"></div>
+        <div class="sr-caption" id="surpriseCaption"></div>
+        <div class="sr-actions"><button class="btn ghost" id="closeSurprise">Tutup</button></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    gsap.registerPlugin(ScrollTrigger);
+
+    const STORAGE_KEY = 'showup-works-v1';
+    const SUBMIT_KEY = 'showup-submit-count-v1';
+    const MENU_BREAKPOINT = 768;
+
+    const defaultWorks = [
+      {
+        id: 1,
+        author: 'Budi Santoso',
+        classInfo: 'XII MIPA 2',
+        type: 'foto',
+        caption: 'Eksperimen pencahayaan yang menangkap suasana pagi di halaman sekolah.',
+        mediaUrl: '',
+        thumbnailUrl: '',
+        createdAt: '2026-05-02T08:25:00.000Z',
+        likes: 12,
+        isLiked: false
+      },
+      {
+        id: 2,
+        author: 'Siti Aminah',
+        classInfo: 'XI IPS 1',
+        type: 'dokumen',
+        caption: 'Puisi pendek tentang ruang kelas, kenangan, dan suara yang tetap tinggal.',
+        mediaUrl: '',
+        thumbnailUrl: '',
+        createdAt: '2026-05-03T12:10:00.000Z',
+        likes: 5,
+        isLiked: false
+      }
+    ];
+
+    let worksData = loadWorks();
+    let currentTypeFilter = 'semua';
+    let currentSortFilter = 'terbaru';
+
+    const homeSection = document.getElementById('home');
+    const splash = document.getElementById('splash');
+    const splashCard = document.getElementById('splashCard');
+    const mobileDrawer = document.getElementById('mobileDrawer');
+    const menuToggle = document.getElementById('menuToggle');
+    const galleryGrid = document.getElementById('galleryGrid');
+    const workType = document.getElementById('workType');
+    const workFile = document.getElementById('workFile');
+    const pdfThumbnail = document.getElementById('pdfThumbnail');
+    const thumbnailGroup = document.getElementById('thumbnailGroup');
+    const thumbPreviewWrap = document.getElementById('thumbPreviewWrap');
+    const thumbPreviewImg = document.getElementById('thumbPreviewImg');
+    const thumbPreviewText = document.getElementById('thumbPreviewText');
+    const dailyInfo = document.getElementById('dailyInfo');
+    const surpriseBtn = document.getElementById('surpriseBtn');
+    const surpriseOverlay = document.getElementById('surpriseOverlay');
+    const surpriseLoading = document.getElementById('surpriseLoading');
+    const surpriseResult = document.getElementById('surpriseResult');
+    const surpriseMedia = document.getElementById('surpriseMedia');
+    const surpriseTitle = document.getElementById('surpriseTitle');
+    const surpriseMeta = document.getElementById('surpriseMeta');
+    const surpriseCaption = document.getElementById('surpriseCaption');
+    const closeSurprise = document.getElementById('closeSurprise');
+    const allFadeEls = () => document.querySelectorAll('[data-fade]');
+
+    const namePattern = /^[A-Za-zÀ-ÿ\s.,]+$/;
+
+    function loadWorks() {
+      const stored = localStorage.getItem(STORAGE_KEY);
+      if (!stored) return [...defaultWorks];
+      try {
+        const parsed = JSON.parse(stored);
+        return Array.isArray(parsed) && parsed.length ? parsed : [...defaultWorks];
+      } catch {
+        return [...defaultWorks];
+      }
+    }
+
+    function saveWorks() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(worksData));
+    }
+
+    function todayKey() {
+      return new Date().toISOString().slice(0, 10);
+    }
+
+    function getSubmissionState() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(SUBMIT_KEY) || '{}');
+        return raw && typeof raw === 'object' ? raw : {};
+      } catch {
+        return {};
+      }
+    }
+
+    function setSubmissionState(state) {
+      localStorage.setItem(SUBMIT_KEY, JSON.stringify(state));
+    }
+
+    function canSubmitToday() {
+      const state = getSubmissionState();
+      const key = todayKey();
+      const count = Number(state[key] || 0);
+      return { allowed: count < 2, count, key };
+    }
+
+    function formatDate(isoString) {
+      return new Intl.DateTimeFormat('id-ID', {
+        day: '2-digit', month: 'long', year: 'numeric'
+      }).format(new Date(isoString));
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replaceAll('&', '&amp;')
+        .replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;')
+        .replaceAll('"', '&quot;')
+        .replaceAll("'", '&#39;');
+    }
+
+    function navigate(pageId) {
+      document.querySelectorAll('.page-section').forEach(section => section.classList.remove('active'));
+      document.getElementById(pageId).classList.add('active');
+      closeDrawer();
+      if (pageId === 'showcase') {
+        renderGallery();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+
+    function openDrawer() {
+      mobileDrawer.classList.add('open');
+      menuToggle.setAttribute('aria-expanded', 'true');
+    }
+
+    function closeDrawer() {
+      mobileDrawer.classList.remove('open');
+      menuToggle.setAttribute('aria-expanded', 'false');
+    }
+
+    menuToggle.addEventListener('click', () => {
+      mobileDrawer.classList.contains('open') ? closeDrawer() : openDrawer();
+    });
+
+    document.addEventListener('click', (e) => {
+      if (window.innerWidth <= MENU_BREAKPOINT && !mobileDrawer.contains(e.target) && !menuToggle.contains(e.target)) {
+        closeDrawer();
+      }
+    });
+
+    function updateDailyInfo() {
+      const { allowed, count } = canSubmitToday();
+      dailyInfo.textContent = allowed
+        ? `Pengiriman hari ini: ${count}/2.`
+        : `Batas pengiriman hari ini sudah penuh (${count}/2). Coba lagi besok.`;
+    }
+
+    workType.addEventListener('change', () => {
+      const isPdf = workType.value === 'dokumen';
+      thumbnailGroup.style.display = isPdf ? 'block' : 'none';
+      pdfThumbnail.required = isPdf;
+      workFile.accept = isPdf ? 'application/pdf' : (workType.value === 'video' ? 'video/*' : 'image/*');
+      document.getElementById('mainFileLabel').textContent = isPdf ? 'Unggah File PDF' : (workType.value === 'video' ? 'Unggah File Video' : 'Unggah File Gambar');
+      if (!isPdf) {
+        pdfThumbnail.value = '';
+        thumbPreviewWrap.style.display = 'none';
+        thumbPreviewImg.removeAttribute('src');
+        thumbPreviewText.textContent = 'Belum ada thumbnail dipilih';
+      }
+    });
+
+    pdfThumbnail.addEventListener('change', () => {
+      const file = pdfThumbnail.files[0];
+      if (!file) {
+        thumbPreviewWrap.style.display = 'none';
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        thumbPreviewWrap.style.display = 'flex';
+        thumbPreviewImg.src = ev.target.result;
+        thumbPreviewText.textContent = file.name;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById('submissionForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      updateDailyInfo();
+
+      const { allowed, count, key } = canSubmitToday();
+      if (!allowed) {
+        alert('Batas pengajuan karya harian sudah mencapai 2 kali. Silakan lanjut besok.');
+        return;
+      }
+
+      const name = document.getElementById('authorName').value.trim();
+      const classInfo = document.getElementById('authorClass').value.trim();
+      const type = document.getElementById('workType').value;
+      const caption = document.getElementById('caption').value.trim();
+      const file = workFile.files[0];
+      const thumbFile = pdfThumbnail.files[0];
+
+      if (!namePattern.test(name)) {
+        alert('Nama hanya boleh berisi huruf, spasi, titik, dan koma.');
+        return;
+      }
+      if (!name.replace(/[\s.,]/g, '')) {
+        alert('Nama tidak boleh kosong.');
+        return;
+      }
+      if (!caption) {
+        alert('Caption karya wajib diisi.');
+        return;
+      }
+      if (!file) {
+        alert('Silakan unggah file karya terlebih dahulu.');
+        return;
+      }
+      if (type === 'dokumen' && !thumbFile) {
+        alert('Untuk PDF, thumbnail karya wajib dipilih.');
+        return;
+      }
+
+      const readDataUrl = (inputFile) => new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (ev) => resolve(ev.target.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(inputFile);
+      });
+
+      try {
+        const mediaUrl = type === 'dokumen' ? '' : await readDataUrl(file);
+        const thumbnailUrl = type === 'dokumen' ? await readDataUrl(thumbFile) : mediaUrl;
+        const newWork = {
+          id: Date.now(),
+          author: name,
+          classInfo,
+          type,
+          caption,
+          mediaUrl,
+          thumbnailUrl,
+          createdAt: new Date().toISOString(),
+          likes: 0,
+          isLiked: false
+        };
+
+        worksData.unshift(newWork);
+        saveWorks();
+        const state = getSubmissionState();
+        state[key] = count + 1;
+        setSubmissionState(state);
+
+        document.getElementById('submissionForm').reset();
+        workType.dispatchEvent(new Event('change'));
+        updateDailyInfo();
+        alert('Karya berhasil diunggah!');
+        renderGallery();
+        navigate('showcase');
+      } catch (err) {
+        console.error(err);
+        alert('Gagal membaca file. Coba lagi.');
+      }
+    });
+
+    document.querySelectorAll('[data-sort]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('[data-sort]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentSortFilter = btn.dataset.sort;
+        renderGallery();
+      });
+    });
+
+    document.querySelectorAll('[data-type]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('[data-type]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentTypeFilter = btn.dataset.type;
+        renderGallery();
+      });
+    });
+
+    function getFilteredWorks() {
+      let list = [...worksData];
+      if (currentTypeFilter !== 'semua') list = list.filter(w => w.type === currentTypeFilter);
+
+      switch (currentSortFilter) {
+        case 'terlama':
+          list.sort((a,b) => new Date(a.createdAt) - new Date(b.createdAt));
+          break;
+        case 'terbanyak':
+          list.sort((a,b) => (b.likes || 0) - (a.likes || 0));
+          break;
+        case 'terbaru':
+        default:
+          list.sort((a,b) => new Date(b.createdAt) - new Date(a.createdAt));
+          break;
+      }
+      return list;
+    }
+
+    function mediaMarkup(work) {
+      if (work.type === 'foto') {
+        return work.mediaUrl
+          ? `<img src="${escapeHtml(work.mediaUrl)}" alt="${escapeHtml(work.caption || 'Karya foto')}" loading="lazy">`
+          : `<div class="doc-thumb">FOTO</div>`;
+      }
+      if (work.type === 'video') {
+        return work.mediaUrl
+          ? `<video src="${escapeHtml(work.mediaUrl)}" controls preload="metadata"></video>`
+          : `<div class="doc-thumb">VIDEO</div>`;
+      }
+      const thumb = work.thumbnailUrl
+        ? `<img src="${escapeHtml(work.thumbnailUrl)}" alt="Thumbnail PDF ${escapeHtml(work.author)}" loading="lazy">`
+        : `<div class="doc-thumb">PDF</div>`;
+      return thumb;
+    }
+
+    function renderGallery() {
+      const filtered = getFilteredWorks();
+      galleryGrid.innerHTML = '';
+
+      if (!filtered.length) {
+        galleryGrid.innerHTML = `<div class="empty-state">Belum ada karya pada filter ini.</div>`;
+        initCardAnimations();
+        return;
+      }
+
+      filtered.forEach(work => {
+        const card = document.createElement('article');
+        card.className = 'card fade-ready';
+        card.dataset.id = work.id;
+        card.innerHTML = `
+          <div class="card-media">${mediaMarkup(work)}</div>
+          <div class="card-body">
+            <div>
+              <div class="card-date">${formatDate(work.createdAt)}</div>
+              <div class="card-title" style="margin-top:10px">${escapeHtml(work.author)}</div>
+              <div class="card-meta">${escapeHtml(work.classInfo)} • ${work.type.toUpperCase()}</div>
+            </div>
+            <div class="card-caption">${escapeHtml(work.caption)}</div>
+            <div class="like-row">
+              <button class="like-btn ${work.isLiked ? 'liked' : ''}" aria-label="Suka karya" onclick="toggleLike(${work.id})">${work.isLiked ? '❤️' : '🤍'}</button>
+              <div class="like-count">${work.likes} Suka</div>
+            </div>
+          </div>
+        `;
+        galleryGrid.appendChild(card);
+      });
+
+      initCardAnimations();
+    }
+
+    function initCardAnimations() {
+      ScrollTrigger.getAll().forEach(t => {
+        if (t.trigger && t.trigger.classList && t.trigger.classList.contains('card')) t.kill();
+      });
+      requestAnimationFrame(() => {
+        document.querySelectorAll('.card').forEach(card => {
+          gsap.fromTo(card,
+            { opacity: 0, y: 34, scale: .98 },
+            {
+              opacity: 1,
+              y: 0,
+              scale: 1,
+              duration: .7,
+              ease: 'power2.out',
+              scrollTrigger: {
+                trigger: card,
+                start: 'top 90%',
+                end: 'bottom 20%',
+                toggleActions: 'play reverse play reverse'
+              }
+            }
+          );
+        });
+      });
+    }
+
+    function toggleLike(id) {
+      const idx = worksData.findIndex(w => w.id === id);
+      if (idx === -1) return;
+      const work = worksData[idx];
+      if (work.isLiked) {
+        work.likes = Math.max(0, (work.likes || 0) - 1);
+        work.isLiked = false;
+      } else {
+        work.likes = (work.likes || 0) + 1;
+        work.isLiked = true;
+      }
+      saveWorks();
+      renderGallery();
+    }
+    function fadeInReadyElements() {
+      gsap.fromTo(splashCard,
+        { opacity: 0, y: 12, scale: .985 },
+        { opacity: 1, y: 0, scale: 1, duration: .9, ease: 'power3.out' }
+      );
+      gsap.utils.toArray('[data-fade]').forEach((el, i) => {
+        gsap.fromTo(el,
+          { opacity: 0, y: 20 },
+          { opacity: 1, y: 0, duration: .75, delay: .1 + i * .05, ease: 'power2.out' }
+        );
+      });
+    }
+
+    function dismissSplash() {
+      gsap.to(splash, { opacity: 0, duration: .7, delay: .8, ease: 'power2.out', onComplete: () => splash.remove() });
+    }
+
+    function openSurprise(work) {
+      surpriseMedia.innerHTML = '';
+      if (work.type === 'foto') {
+        surpriseMedia.innerHTML = `<img src="${escapeHtml(work.mediaUrl)}" alt="${escapeHtml(work.caption)}">`;
+      } else if (work.type === 'video') {
+        surpriseMedia.innerHTML = `<video src="${escapeHtml(work.mediaUrl)}" controls autoplay muted loop></video>`;
+      } else {
+        surpriseMedia.innerHTML = work.thumbnailUrl ? `<img src="${escapeHtml(work.thumbnailUrl)}" alt="Thumbnail PDF">` : `<div class="doc-thumb" style="aspect-ratio:4/3">PDF</div>`;
+      }
+      surpriseTitle.textContent = work.author;
+      surpriseMeta.textContent = `${work.classInfo} • ${work.type.toUpperCase()} • ${formatDate(work.createdAt)}`;
+      surpriseCaption.textContent = work.caption;
+      surpriseOverlay.style.display = 'grid';
+      surpriseLoading.style.display = 'none';
+      surpriseResult.style.display = 'grid';
+    }
+
+    surpriseBtn.addEventListener('click', () => {
+      const pool = getFilteredWorks();
+      if (!pool.length) {
+        alert('Belum ada karya untuk dipilih.');
+        return;
+      }
+      surpriseOverlay.style.display = 'grid';
+      surpriseLoading.style.display = 'block';
+      surpriseResult.style.display = 'none';
+      gsap.fromTo('.loading-ring', { rotation: 0 }, { rotation: 360, duration: 1, repeat: 1, ease: 'none' });
+      const candidates = pool;
+      setTimeout(() => {
+        const chosen = candidates[Math.floor(Math.random() * candidates.length)];
+        openSurprise(chosen);
+        const chosenCard = document.querySelector(`.card[data-id="${chosen.id}"]`);
+        if (chosenCard) {
+          chosenCard.classList.add('active-card', 'highlight-pulse');
+          chosenCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          setTimeout(() => chosenCard.classList.remove('highlight-pulse'), 1200);
+        }
+      }, 1100);
+    });
+
+    closeSurprise.addEventListener('click', () => {
+      surpriseOverlay.style.display = 'none';
+    });
+    surpriseOverlay.addEventListener('click', (e) => {
+      if (e.target === surpriseOverlay) surpriseOverlay.style.display = 'none';
+    });
+
+    function refreshLayoutMotion() {
+      ScrollTrigger.refresh(true);
+    }
+
+    window.addEventListener('load', () => {
+      fadeInReadyElements();
+      renderGallery();
+      updateDailyInfo();
+      setTimeout(dismissSplash, 900);
+      setTimeout(refreshLayoutMotion, 1300);
+    });
+
+    // expose for inline handlers
+    window.navigate = navigate;
+    window.toggleLike = toggleLike;
+
+    // First paint
+    workType.dispatchEvent(new Event('change'));
+  </script>
+</body>
+</html>
